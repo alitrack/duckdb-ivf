@@ -17,6 +17,12 @@ crate-type = ["cdylib"]
 name = "append_metadata"
 path = "src-bin/append_metadata/main.rs"
 
+[features]
+# Opt-in data-parallel k-means (rayon). Default OFF so the extension keeps its
+# "zero runtime deps, fully offline build" property; wasm builds stay sequential.
+# The parallel path is bit-exact vs the serial path (see tests/ivf_ab.rs).
+rayon = ["dep:rayon"]
+
 [dependencies]
 # quack-rs — pure-Rust wrapper over DuckDB's C Extension API (crates.io).
 # Pinned exactly so the reviewed ABI-wrapper version can never float.
@@ -24,6 +30,7 @@ quack-rs = "=0.18.0"
 # C extension API headers/symbols; the cdylib resolves them against the host
 # DuckDB process at LOAD time.
 libduckdb-sys = { version = "1.10504", features = ["loadable-extension"] }
+rayon = { version = "1.10", optional = true }
 
 [dev-dependencies]
 # (none) — the SQL-level e2e harness (tests/run_sql_tests.py) uses the `duckdb`

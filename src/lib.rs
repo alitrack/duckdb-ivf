@@ -310,6 +310,12 @@ fn do_create_index(b: &CreateBind) -> Result<i64, String> {
     let default_nlist = (n as f64).sqrt() as usize;
     let nlist = (if b.nlist == 0 { default_nlist } else { b.nlist }).clamp(1, 4096);
     let niter = if b.niter == 0 { 16 } else { b.niter };
+    // k-means is the CPU hot path of index build; the `rayon` feature routes it
+    // through the bit-exact parallel twin (same centroids/assignments/lists).
+    #[cfg(feature = "rayon")]
+    let ivf = Ivf::train_par(&data, d, nlist, niter, b.normalize, DEFAULT_SEED)
+        .map_err(|e| format!("ivf_create_index: {e}"))?;
+    #[cfg(not(feature = "rayon"))]
     let ivf = Ivf::train(&data, d, nlist, niter, b.normalize, DEFAULT_SEED)
         .map_err(|e| format!("ivf_create_index: {e}"))?;
     let mut reg = INDEXES.lock().unwrap();
