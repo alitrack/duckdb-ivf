@@ -30,6 +30,14 @@ endif
 include extension-ci-tools/makefiles/c_api_extensions/base.Makefile
 include extension-ci-tools/makefiles/c_api_extensions/rust.Makefile
 
+# Enable parallel assignment only for native release packages.
+IVF_RAYON ?= 1
+ifeq ($(IVF_RAYON),1)
+ifeq ($(findstring wasm,$(DUCKDB_PLATFORM)$(TARGET)),)
+build_extension_library_release: CARGO_OVERRIDE_DUCKDB_RS_FLAG += --features rayon
+endif
+endif
+
 all: configure release
 
 configure: venv platform extension_version

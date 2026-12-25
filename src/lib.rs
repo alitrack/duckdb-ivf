@@ -71,7 +71,7 @@ mod ivf;
 use ivf::Ivf;
 mod lev;
 
-const VERSION: &str = "0.1.0";
+const VERSION: &str = env!("CARGO_PKG_VERSION");
 const DEFAULT_SEED: u64 = 0x5EED_5EED_0BAD_5EED;
 
 // ─────────────────────────────────────────────────────────────────────────────

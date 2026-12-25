@@ -9,7 +9,8 @@ vector **index** — core's `list_distance` is brute-force kNN, and this build h
 index type. `duckdb-ivf` fills exactly that gap: a real, in-DB ANN index you create and query from SQL.
 
 > Honest framing: this is a **reusable skeleton with a working data plane**, not a production
-> vector engine. Training is single-threaded k-means (no SIMD, no parallel build).
+> vector engine. Native `make release` builds parallelize k-means assignment with Rayon.
+> Use `make release IVF_RAYON=0` for serial training. Plain Cargo builds and Wasm stay serial by default.
 > The index **can** be persisted to a file and reloaded without retraining
 > (`ivf_save` / `ivf_load`). See [Limitations](#limitations-be-honest-about-these).
 
@@ -305,8 +306,8 @@ pure constant-foldable scalar. It is now a table function.)
 
 ## Limitations (be honest about these)
 
-- **Training is single-threaded** k-means: ~157 s for 120k × 1024 with nlist=350, niter=10.
-  No SIMD, no parallel build, no incremental updates. `ivf_save`/`ivf_load` makes the
+- **Historical serial k-means measurement** ~157 s for 120k × 1024 with nlist=350, niter=10.
+  No SIMD or incremental updates. Centroid accumulation stays serial. `ivf_save`/`ivf_load` makes the
   cost one-off: save once (~1 s, ~494 MB for 120k × 1024), reload in fresh processes in
   ~1.1 s with bit-identical search results (verified top-10 id-for-id).
 - **nprobe=350 is exhaustive**, so default recall = exact; you must set a small `nprobe`

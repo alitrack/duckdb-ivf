@@ -1,6 +1,6 @@
 [package]
 name = "duckdb-ivf"
-version = "0.1.0"
+version = "0.3.0"
 edition = "2021"
 rust-version = "1.89"
 license = "MIT"
@@ -18,9 +18,7 @@ name = "append_metadata"
 path = "src-bin/append_metadata/main.rs"
 
 [features]
-# Opt-in data-parallel k-means (rayon). Default OFF so the extension keeps its
-# "zero runtime deps, fully offline build" property; wasm builds stay sequential.
-# The parallel path is bit-exact vs the serial path (see tests/ivf_ab.rs).
+# Cargo builds stay serial by default. Native release packaging opts in.
 rayon = ["dep:rayon"]
 
 [dependencies]
